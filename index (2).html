@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Eduarda Vieira • Psicóloga Clínica | CRP 06/229944</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --bg-cream: #FAF8F5;
+      --bg-sand: #F2ECE4;
+      --text-espresso: #2B2523;
+      --text-muted: #6E645F;
+      --accent-clay: #9A6454;
+      --accent-clay-dark: #7D4E40;
+      --accent-sage: #5E6E5D;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-espresso);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-serif-editorial {
+      font-family: 'Cormorant Garamond', serif;
+    }
+    .card-soft {
+      background-color: #FFFFFF;
+      border: 1px solid rgba(154, 100, 84, 0.14);
+      box-shadow: 0 10px 30px -10px rgba(43, 37, 35, 0.06);
+    }
+    .btn-primary {
+      background-color: var(--accent-clay);
+      color: #FFFFFF;
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover {
+      background-color: var(--accent-clay-dark);
+    }
+    .slot-available {
+      background-color: #FFFFFF;
+      border: 1px solid #DFD5CC;
+      color: var(--text-espresso);
+    }
+    .slot-available:hover {
+      border-color: var(--accent-clay);
+      background-color: #FDF9F7;
+    }
+    .slot-selected {
+      background-color: var(--accent-clay);
+      border-color: var(--accent-clay);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(154, 100, 84, 0.28);
+    }
+    .slot-booked {
+      background-color: #F3EFEA;
+      border: 1px solid #E5DDD5;
+      color: #A89F9A;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-[#9A6454]/20">
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-[#2B2523] text-[#FAF8F5] px-5 py-3 rounded-full shadow-xl text-xs font-semibold flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toast-msg">Ação concluída!</span>
+  </div>
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-[#9A6454]/10">
+    <div class="max-w-4xl mx-auto px-5 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-full bg-[#9A6454]/15 text-[#9A6454] flex items-center justify-center font-serif-editorial font-bold text-lg">
+          Ψ
+        </div>
+        <div>
+          <span class="font-serif-editorial font-bold text-lg tracking-tight block leading-none text-[#2B2523]">Eduarda Vieira</span>
+          <span class="text-[10px] uppercase tracking-widest text-[#6E645F] font-semibold">CRP 06/229944 • Online</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="#agendar" class="btn-primary text-xs font-semibold px-4 py-2 rounded-full shadow-sm">
+          Agendar Sessão
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-5 py-8 sm:py-12 space-y-12">
+
+    <!-- ================= HERO SECTION ================= -->
+    <section class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+      <div class="md:col-span-5 flex justify-center">
+        <div class="relative w-56 h-64 sm:w-64 sm:h-72 rounded-[2rem] overflow-hidden bg-[#EFE7DE] border-4 border-white shadow-xl flex items-center justify-center">
+          <img id="profile-photo" src="" alt="Psicóloga Eduarda Vieira" class="w-full h-full object-cover hidden" />
+          <div id="photo-placeholder" class="text-center p-6 space-y-2">
+            <div class="w-16 h-16 mx-auto rounded-full bg-[#9A6454]/15 text-[#9A6454] flex items-center justify-center font-serif-editorial text-3xl font-bold">
+              EV
+            </div>
+            <p class="text-xs font-semibold text-[#6E645F]">Eduarda Vieira</p>
+            <p class="text-[10px] text-[#9A6454]">Psicóloga Clínica</p>
+          </div>
+          <div class="absolute bottom-3 left-3 right-3 bg-white/90 backdrop-blur-sm rounded-xl px-3 py-1.5 text-center shadow-sm">
+            <span class="text-[11px] font-bold text-[#2B2523] block">Atendimento 100% Online</span>
+            <span class="text-[10px] text-[#5E6E5D] font-semibold">● Horários pós-expediente</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="md:col-span-7 space-y-4 text-center md:text-left">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F2ECE4] text-[#7D4E40] text-xs font-semibold">
+          <span>✨ Acolhimento, escuta e transformação</span>
+        </div>
+
+        <h1 class="font-serif-editorial text-3xl sm:text-5xl font-bold text-[#2B2523] leading-[1.12]">
+          Um espaço seguro para cuidar da sua história e saúde emocional.
+        </h1>
+
+        <p id="bio-display" class="text-sm sm:text-base text-[#6E645F] leading-relaxed">
+          Olá, sou <strong>Eduarda Vieira</strong> (CRP 06/229944), psicóloga clínica. Realizo atendimentos psicológicos online para <strong>crianças, adolescentes e adultos</strong>, com horários flexíveis após o horário comercial para se adaptar à sua rotina.
+        </p>
+
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-center md:justify-start gap-3">
+          <a href="#agendar" class="w-full sm:w-auto btn-primary font-semibold text-sm px-6 py-3.5 rounded-xl shadow-md text-center">
+            Escolher Dia e Horário
+          </a>
+          <a href="https://instagram.com/psidudavie" target="_blank" rel="noopener"
+            class="w-full sm:w-auto bg-white hover:bg-[#F2ECE4]/60 text-[#2B2523] border border-[#DFD5CC] font-semibold text-sm px-5 py-3.5 rounded-xl text-center transition">
+            Instagram @psidudavie
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PÚBLICO E TEMAS ================= -->
+    <section class="space-y-5">
+      <div class="text-center max-w-xl mx-auto space-y-1.5">
+        <span class="text-[11px] uppercase tracking-widest font-bold text-[#9A6454]">Como posso te ajudar</span>
+        <h2 class="font-serif-editorial text-2xl sm:text-3xl font-bold text-[#2B2523]">Público & Demandas Atendidas</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="card-soft rounded-2xl p-5 space-y-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#9A6454]">Adultos</span>
+          <h3 class="font-serif-editorial text-xl font-bold text-[#2B2523]">Ansiedade, Carreira e Relações</h3>
+          <p class="text-xs text-[#6E645F] leading-relaxed">
+            Suporte para sobrecarga profissional, insegurança, autoestima, dependência emocional e transições de vida.
+          </p>
+        </div>
+
+        <div class="card-soft rounded-2xl p-5 space-y-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#5E6E5D]">Adolescentes</span>
+          <h3 class="font-serif-editorial text-xl font-bold text-[#2B2523]">Identidade e Emoções</h3>
+          <p class="text-xs text-[#6E645F] leading-relaxed">
+            Escuta acolhedora sem julgamentos para lidar com pressões escolares, escolhas, angústias e autoconhecimento.
+          </p>
+        </div>
+
+        <div class="card-soft rounded-2xl p-5 space-y-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#7D4E40]">Crianças</span>
+          <h3 class="font-serif-editorial text-xl font-bold text-[#2B2523]">Desenvolvimento Emocional</h3>
+          <p class="text-xs text-[#6E645F] leading-relaxed">
+            Acompanhamento lúdico adaptado ao ambiente online e orientação próxima aos pais e responsáveis.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= COMO FUNCIONA ================= -->
+    <section class="bg-[#F2ECE4]/80 rounded-3xl p-6 sm:p-8 border border-[#9A6454]/10 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-[11px] uppercase tracking-widest font-bold text-[#9A6454]">Passo a passo</span>
+          <h2 class="font-serif-editorial text-2xl sm:text-3xl font-bold text-[#2B2523]">Como funciona o atendimento online</h2>
+        </div>
+        <span class="text-xs font-semibold text-[#5E6E5D] bg-white px-3 py-1.5 rounded-full border border-[#5E6E5D]/20 self-start">
+          🔒 Sigilo ético garantido (CFP)
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+        <div class="bg-white/90 rounded-2xl p-4 space-y-1.5">
+          <span class="w-6 h-6 rounded-full bg-[#9A6454] text-white font-bold flex items-center justify-center text-xs">1</span>
+          <p class="font-bold text-[#2B2523] text-sm pt-1">Escolha seu horário</p>
+          <p class="text-[#6E645F] leading-relaxed">Selecione abaixo um horário disponível no período noturno (pós-trabalho) ou sábado.</p>
+        </div>
+        <div class="bg-white/90 rounded-2xl p-4 space-y-1.5">
+          <span class="w-6 h-6 rounded-full bg-[#9A6454] text-white font-bold flex items-center justify-center text-xs">2</span>
+          <p class="font-bold text-[#2B2523] text-sm pt-1">Confirmação no WhatsApp</p>
+          <p class="text-[#6E645F] leading-relaxed">Seu pré-agendamento fica reservado e você recebe as orientações e valores direto no WhatsApp.</p>
+        </div>
+        <div class="bg-white/90 rounded-2xl p-4 space-y-1.5">
+          <span class="w-6 h-6 rounded-full bg-[#9A6454] text-white font-bold flex items-center justify-center text-xs">3</span>
+          <p class="font-bold text-[#2B2523] text-sm pt-1">Sessão por Videochamada</p>
+          <p class="text-[#6E645F] leading-relaxed">Encontros semanais de 50 minutos pelo Google Meet, de onde você estiver, com total privacidade.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= AGENDAMENTO ONLINE ================= -->
+    <section id="agendar" class="card-soft rounded-3xl p-6 sm:p-8 space-y-6">
+      <div class="space-y-1 border-b border-[#F2ECE4] pb-4">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] uppercase tracking-widest font-bold text-[#9A6454]">Agenda Online</span>
+          <span id="db-status" class="text-[11px] font-semibold text-[#6E645F]">● Sincronizado</span>
+        </div>
+        <h2 class="font-serif-editorial text-2xl sm:text-3xl font-bold text-[#2B2523]">Solicitar Horário de Atendimento</h2>
+        <p class="text-xs text-[#6E645F]">Horários estendidos após o horário comercial (18h às 22h) e sábados pela manhã.</p>
+      </div>
+
+      <form onsubmit="submitBooking(event)" class="space-y-5">
+        <!-- Step 1: Público & Data -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="text-xs font-bold text-[#2B2523] block mb-1.5">Para quem é o atendimento?</label>
+            <select id="book-audience" class="w-full bg-[#FAF8F5] border border-[#DFD5CC] focus:border-[#9A6454] rounded-xl px-3.5 py-3 text-sm text-[#2B2523] outline-none">
+              <option value="Adulto (Individual)">Adulto (Individual)</option>
+              <option value="Adolescente">Adolescente</option>
+              <option value="Criança (Orientação / Ludoterapia)">Criança</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="text-xs font-bold text-[#2B2523] block mb-1.5">Escolha a Data</label>
+            <input type="date" id="book-date" onchange="renderTimeSlots()" required
+              class="w-full bg-[#FAF8F5] border border-[#DFD5CC] focus:border-[#9A6454] rounded-xl px-3.5 py-3 text-sm text-[#2B2523] outline-none" />
+          </div>
+        </div>
+
+        <!-- Step 2: Horários -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-bold text-[#2B2523]">Horários disponíveis na data escolhida:</label>
+            <span id="weekday-label" class="text-xs font-semibold text-[#9A6454]"></span>
+          </div>
+          <div id="slots-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <!-- Step 3: Dados do Paciente -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#F2ECE4]">
+          <div>
+            <label class="text-xs font-bold text-[#2B2523] block mb-1.5">Seu Nome Completo</label>
+            <input type="text" id="book-name" required placeholder="Digite seu nome"
+              class="w-full bg-[#FAF8F5] border border-[#DFD5CC] focus:border-[#9A6454] rounded-xl px-3.5 py-3 text-sm text-[#2B2523] outline-none" />
+          </div>
+
+          <div>
+            <label class="text-xs font-bold text-[#2B2523] block mb-1.5">Seu WhatsApp (com DDD)</label>
+            <input type="tel" id="book-phone" required placeholder="(11) 99999-9999"
+              class="w-full bg-[#FAF8F5] border border-[#DFD5CC] focus:border-[#9A6454] rounded-xl px-3.5 py-3 text-sm text-[#2B2523] outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs font-bold text-[#2B2523] block mb-1.5">Observação (opcional)</label>
+          <input type="text" id="book-note" placeholder="Ex: Primeira vez na terapia, preferência de horário..."
+            class="w-full bg-[#FAF8F5] border border-[#DFD5CC] focus:border-[#9A6454] rounded-xl px-3.5 py-3 text-sm text-[#2B2523] outline-none" />
+        </div>
+
+        <button type="submit" class="w-full btn-primary font-bold text-sm py-4 rounded-xl shadow-lg shadow-[#9A6454]/20 flex items-center justify-center gap-2">
+          <span>Reservar Horário & Confirmar no WhatsApp</span>
+          <span>→</span>
+        </button>
+      </form>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-[#F2ECE4] border-t border-[#9A6454]/15 mt-12 py-8 px-5">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#6E645F]">
+      <div class="text-center sm:text-left">
+        <p class="font-bold text-[#2B2523]">Eduarda Vieira • Psicóloga Clínica</p>
+        <p>CRP 06/229944 • Atendimento Online • @psidudavie</p>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <a href="https://wa.me/5511971189421" target="_blank" class="hover:text-[#9A6454] font-semibold">WhatsApp</a>
+        <a href="https://instagram.com/psidudavie" target="_blank" class="hover:text-[#9A6454] font-semibold">Instagram</a>
+        <button onclick="openAdminModal()" class="text-[#9A6454] hover:underline font-semibold">
+          🔒 Área da Psicóloga
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= MODAL ÁREA DA PSICÓLOGA ================= -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[#F2ECE4] pb-3">
+        <div>
+          <h3 class="font-serif-editorial text-2xl font-bold text-[#2B2523]">Painel de Gestão • Dra. Eduarda</h3>
+          <p class="text-xs text-[#6E645F]">Gerencie seus agendamentos, foto e textos da página.</p>
+        </div>
+        <button onclick="closeAdminModal()" class="text-[#6E645F] hover:text-[#2B2523] text-lg font-bold px-2">✕</button>
+      </div>
+
+      <!-- Login PIN View -->
+      <div id="admin-login-view" class="space-y-4 py-4">
+        <p class="text-xs text-[#6E645F]">Digite sua senha numérica de acesso (padrão inicial: <strong>1234</strong>):</p>
+        <div class="flex gap-2">
+          <input type="password" id="admin-pin-input" maxlength="6" placeholder="Senha"
+            class="flex-1 bg-[#FAF8F5] border border-[#DFD5CC] rounded-xl px-4 py-3 text-sm outline-none focus:border-[#9A6454]" />
+          <button onclick="checkAdminPin()" class="btn-primary font-bold text-xs px-6 rounded-xl">Entrar</button>
+        </div>
+      </div>
+
+      <!-- Dashboard View -->
+      <div id="admin-dashboard-view" class="hidden space-y-6">
+
+        <!-- Agendamentos Recebidos -->
+        <div class="space-y-2.5">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#9A6454]">📅 Solicitações de Agendamento</h4>
+          <div id="admin-bookings-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+        </div>
+
+        <!-- Bloquear Horário Avulso -->
+        <div class="bg-[#FAF8F5] rounded-2xl p-4 space-y-3 border border-[#DFD5CC]">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#2B2523]">🚫 Bloquear Horário na Agenda</h4>
+          <div class="grid grid-cols-3 gap-2">
+            <input type="date" id="block-date" class="bg-white border border-[#DFD5CC] rounded-lg px-2.5 py-2 text-xs" />
+            <select id="block-time" class="bg-white border border-[#DFD5CC] rounded-lg px-2.5 py-2 text-xs">
+              <option value="18:00">18:00</option>
+              <option value="19:00">19:00</option>
+              <option value="20:00">20:00</option>
+              <option value="21:00">21:00</option>
+              <option value="09:00">09:00 (Sáb)</option>
+              <option value="10:00">10:00 (Sáb)</option>
+              <option value="11:00">11:00 (Sáb)</option>
+            </select>
+            <button onclick="adminBlockSlot()" class="bg-[#2B2523] text-white font-bold text-xs rounded-lg px-3 py-2">
+              Bloquear
+            </button>
+          </div>
+        </div>
+
+        <!-- Personalizar Foto e Abordagem -->
+        <div class="bg-[#FAF8F5] rounded-2xl p-4 space-y-3 border border-[#DFD5CC]">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#2B2523]">✨ Personalizar Foto & Abordagem</h4>
+          <div>
+            <label class="text-[11px] font-bold text-[#6E645F] block mb-1">Atualizar Foto de Perfil (do celular/PC):</label>
+            <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="text-xs text-[#6E645F]" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-[#6E645F] block mb-1">Texto de Apresentação / Abordagem:</label>
+            <textarea id="admin-bio-input" rows="3" class="w-full bg-white border border-[#DFD5CC] rounded-xl p-2.5 text-xs text-[#2B2523] outline-none"></textarea>
+          </div>
+          <button onclick="saveAdminProfile()" class="btn-primary font-bold text-xs px-4 py-2.5 rounded-xl">
+            Salvar Alterações no Site
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO DO FIREBASE (OPCIONAL - PARA SINCRONIZAR ENTRE CELULARES)
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "COLE_SUA_API_KEY_AQUI",
+      authDomain: "SEU_PROJETO.firebaseapp.com",
+      databaseURL: "https://SEU_PROJETO-default-rtdb.firebaseio.com",
+      projectId: "SEU_PROJETO",
+      storageBucket: "SEU_PROJETO.appspot.com",
+      messagingSenderId: "000000000000",
+      appId: "1:000000000000:web:000000000000"
+    };
+
+    const WHATSAPP_NUMBER = "5511971189421";
+    const ADMIN_PIN = "1234";
+    const STORAGE_KEY = "psidudavie_agenda_v1";
+    const DB_PATH = "psidudavie_consultorio";
+
+    let dbRef = null;
+    let selectedTime = null;
+
+    let state = {
+      bookings: [], // { id, date, time, name, phone, audience, note, status }
+      customBio: "",
+      photoDataUrl: ""
+    };
+
+    function initApp() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try { state = { ...state, ...JSON.parse(saved) }; } catch (e) {}
+      }
+
+      const hasValidFirebase = FIREBASE_CONFIG.databaseURL && !FIREBASE_CONFIG.databaseURL.includes("SEU_PROJETO");
+      if (hasValidFirebase && typeof firebase !== "undefined") {
+        try {
+          firebase.initializeApp(FIREBASE_CONFIG);
+          dbRef = firebase.database().ref(DB_PATH);
+          dbRef.on("value", (snap) => {
+            const val = snap.val();
+            document.getElementById("db-status").textContent = "● Agenda Ao Vivo";
+            document.getElementById("db-status").className = "text-[11px] font-semibold text-[#5E6E5D]";
+            if (val) {
+              state = {
+                bookings: Array.isArray(val.bookings) ? val.bookings : [],
+                customBio: val.customBio || "",
+                photoDataUrl: val.photoDataUrl || ""
+              };
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              applyProfileCustomization();
+              renderTimeSlots();
+              renderAdminBookings();
+            } else {
+              dbRef.set(state);
+            }
+          });
+        } catch (e) {
+          console.warn("Firebase local fallback:", e);
+        }
+      }
+
+      // Set default date to tomorrow
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const isoDate = tomorrow.toISOString().split("T")[0];
+      document.getElementById("book-date").min = new Date().toISOString().split("T")[0];
+      document.getElementById("book-date").value = isoDate;
+      document.getElementById("block-date").value = isoDate;
+
+      applyProfileCustomization();
+      renderTimeSlots();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (dbRef) {
+        dbRef.set(state).catch(err => console.warn(err));
+      }
+      applyProfileCustomization();
+      renderTimeSlots();
+      renderAdminBookings();
+    }
+
+    function applyProfileCustomization() {
+      if (state.customBio && state.customBio.trim()) {
+        document.getElementById("bio-display").textContent = state.customBio;
+      }
+      if (state.photoDataUrl) {
+        const img = document.getElementById("profile-photo");
+        img.src = state.photoDataUrl;
+        img.classList.remove("hidden");
+        document.getElementById("photo-placeholder").classList.add("hidden");
+      }
+    }
+
+    function getSlotsForDate(dateStr) {
+      if (!dateStr) return [];
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dayOfWeek = new Date(y, m - 1, d).getDay(); // 0 = Dom, 6 = Sab
+      const names = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+      document.getElementById("weekday-label").textContent = names[dayOfWeek];
+
+      if (dayOfWeek === 0) return []; // Domingo fechado
+      if (dayOfWeek === 6) return ["09:00", "10:00", "11:00"]; // Sábado manhã
+      return ["18:00", "19:00", "20:00", "21:00"]; // Seg a Sex pós-horário comercial
+    }
+
+    function renderTimeSlots() {
+      const dateVal = document.getElementById("book-date").value;
+      const grid = document.getElementById("slots-grid");
+      const slots = getSlotsForDate(dateVal);
+      selectedTime = null;
+
+      if (slots.length === 0) {
+        grid.innerHTML = `<p class="col-span-full text-xs text-[#6E645F] bg-[#FAF8F5] p-3.5 rounded-xl border border-[#DFD5CC]">Aos domingos não há atendimento regular. Selecione um dia de segunda a sábado.</p>`;
+        return;
+      }
+
+      const bookedTimes = state.bookings
+        .filter(b => b.date === dateVal && b.status !== "cancelado")
+        .map(b => b.time);
+
+      grid.innerHTML = slots.map(time => {
+        const isBooked = bookedTimes.includes(time);
+        if (isBooked) {
+          return `<button type="button" disabled class="slot-booked py-3 rounded-xl text-xs font-bold">${time} (Ocupado)</button>`;
+        }
+        return `<button type="button" onclick="selectSlot('${time}', this)" class="slot-btn slot-available py-3 rounded-xl text-xs font-bold transition">${time}</button>`;
+      }).join("");
+    }
+
+    function selectSlot(time, btnEl) {
+      selectedTime = time;
+      document.querySelectorAll(".slot-btn").forEach(b => {
+        b.classList.remove("slot-selected");
+        b.classList.add("slot-available");
+      });
+      btnEl.classList.remove("slot-available");
+      btnEl.classList.add("slot-selected");
+    }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      const dateVal = document.getElementById("book-date").value;
+      if (!selectedTime) {
+        showToast("Por favor, selecione um horário disponível acima.");
+        return;
+      }
+
+      const name = document.getElementById("book-name").value.trim();
+      const phone = document.getElementById("book-phone").value.trim();
+      const audience = document.getElementById("book-audience").value;
+      const note = document.getElementById("book-note").value.trim();
+
+      state.bookings.unshift({
+        id: Date.now().toString(36),
+        date: dateVal,
+        time: selectedTime,
+        name,
+        phone,
+        audience,
+        note,
+        status: "pendente"
+      });
+
+      saveState();
+
+      const formattedDate = dateVal.split("-").reverse().join("/");
+      const msg = `Olá, Dra. Eduarda! Gostaria de confirmar meu pré-agendamento pelo site:\n\n• *Nome:* ${name}\n• *Modalidade:* Online (${audience})\n• *Data:* ${formattedDate} às *${selectedTime}*${note ? `\n• *Obs:* ${note}` : ""}`;
+      const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+
+      document.getElementById("book-name").value = "";
+      document.getElementById("book-phone").value = "";
+      document.getElementById("book-note").value = "";
+      showToast("Horário pré-reservado! Abrindo WhatsApp...");
+
+      setTimeout(() => {
+        window.open(waUrl, "_blank");
+      }, 600);
+    }
+
+    // ================= ADMIN FUNCTIONS =================
+    function openAdminModal() {
+      document.getElementById("admin-modal").classList.remove("hidden");
+    }
+
+    function closeAdminModal() {
+      document.getElementById("admin-modal").classList.add("hidden");
+    }
+
+    function checkAdminPin() {
+      const pin = document.getElementById("admin-pin-input").value;
+      if (pin === ADMIN_PIN) {
+        document.getElementById("admin-login-view").classList.add("hidden");
+        document.getElementById("admin-dashboard-view").classList.remove("hidden");
+        document.getElementById("admin-bio-input").value = document.getElementById("bio-display").textContent.trim();
+        renderAdminBookings();
+      } else {
+        showToast("Senha incorreta.");
+      }
+    }
+
+    function renderAdminBookings() {
+      const list = document.getElementById("admin-bookings-list");
+      if (!list) return;
+      if (state.bookings.length === 0) {
+        list.innerHTML = `<p class="text-xs text-[#6E645F]">Nenhuma solicitação registrada ainda.</p>`;
+        return;
+      }
+
+      list.innerHTML = state.bookings.map(b => {
+        const formattedDate = b.date.split("-").reverse().join("/");
+        return `
+          <div class="bg-[#FAF8F5] border border-[#DFD5CC] rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <p class="font-bold text-[#2B2523]">${formattedDate} às ${b.time} — ${escapeHTML(b.name)}</p>
+              <p class="text-[11px] text-[#6E645F]">${b.audience} • ${escapeHTML(b.phone)} ${b.note ? `• "${escapeHTML(b.note)}"` : ""}</p>
+            </div>
+            <button onclick="removeBooking('${b.id}')" class="text-rose-600 hover:underline font-bold shrink-0">
+              Liberar
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function removeBooking(id) {
+      state.bookings = state.bookings.filter(b => b.id !== id);
+      saveState();
+      showToast("Horário liberado novamente!");
+    }
+
+    function adminBlockSlot() {
+      const date = document.getElementById("block-date").value;
+      const time = document.getElementById("block-time").value;
+      if (!date || !time) return;
+
+      state.bookings.unshift({
+        id: Date.now().toString(36),
+        date,
+        time,
+        name: "Horário Bloqueado",
+        phone: "-",
+        audience: "Bloqueio Manual",
+        note: "",
+        status: "bloqueado"
+      });
+      saveState();
+      showToast(`Horário ${time} bloqueado!`);
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const maxW = 500;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          state.photoDataUrl = canvas.toDataURL("image/jpeg", 0.85);
+          saveState();
+          showToast("Foto atualizada com sucesso!");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveAdminProfile() {
+      state.customBio = document.getElementById("admin-bio-input").value.trim();
+      saveState();
+      showToast("Texto atualizado na página!");
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.classList.add("hidden"), 3000);
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
